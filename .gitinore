@@ -1,8 +1,0 @@
-# Arquivos compilados do C++
-*.o
-*.out
-*.exe
-
-# Pastas de configuração de IDEs (opcional)
-.vscode/
-.idea/
