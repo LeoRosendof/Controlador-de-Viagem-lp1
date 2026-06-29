@@ -1,58 +1,55 @@
 #include <iostream>
+#include <vector>
 #include "Cidade.hpp"
 #include "Passageiro.hpp"
-#include "Trajeto.hpp"
 #include "Transporte.hpp"
+#include "Viagem.hpp"
 
 int main() {
     // 1. Criando as Cidades
     Cidade natal("Natal");
-    Cidade mossoro("Mossoro");
+    Cidade caico("Caico");
 
-    // 2. Criando Passageiros
+    // 2. Criando o Transporte posicionado em Natal
+    Transporte onibus("Viacao Serido", 'T', 40, 80, 200, 1, &natal);
+
+    // 3. Criando Passageiros e embarcando
     Passageiro p1("Leonardo", &natal);
-    Passageiro p2("Lucas", &natal);
-    Passageiro p3("Ana", &natal);
+    Passageiro p2("Maria", &natal);
+    
+    onibus.adicionarPassageiro(&p1);
+    onibus.adicionarPassageiro(&p2);
 
-    // 3. Criando um Trajeto Terrestre
-    Trajeto rota(&natal, &mossoro, 'T', 280);
+    // Criando a lista de passageiros exigida pelo construtor da Viagem
+    std::vector<Passageiro*> passageirosDaViagem = {&p1, &p2};
 
-    // 4. Criando um ônibus com capacidade máxima de 2 passageiros
-    // Parâmetros: nome, tipo, capacidade, velocidade, distancia_entre_descansos, tempo_de_descanso, localAtual
-    Transporte onibus("Onibus Expresso", 'T', 2, 80, 150, 1, &natal);
+    // 4. Configurando a Viagem
+    Viagem viagemParaCaico(&onibus, passageirosDaViagem, &natal, &caico);
 
     std::cout << "====================================================\n";
-    std::cout << "     TESTE INTEGRADOR: CONTROLADOR DE VIAGENS       \n";
+    std::cout << "           TESTE DA CLASSE VIAGEM                   \n";
     std::cout << "====================================================\n\n";
 
-    std::cout << "Transporte criado: " << onibus.getNome() 
-              << " | Tipo: " << onibus.getTipo() 
-              << " | Capacidade Maxima: " << onibus.getCapacidade() << "\n";
-    std::cout << "Localizacao inicial do transporte: " << onibus.getLocalAtual()->getNome() << "\n\n";
+    std::cout << "--- STATUS ANTES DA PARTIDA ---\n";
+    viagemParaCaico.relatarEstado();
+    std::cout << "Localizacao do onibus: "
+              << (onibus.getLocalAtual() ? onibus.getLocalAtual()->getNome() : "Em transito") << "\n\n";
 
-    std::cout << "Trajeto cadastrado: De " << rota.getOrigem()->getNome() 
-              << " para " << rota.getDestino()->getNome() 
-              << " (" << rota.getDistancia() << "km)\n\n";
-
-    // 5. Testando o Embarque
-    std::cout << "--- Iniciando Embarque ---\n";
+    // 5. Iniciando a Viagem
+    std::cout << "--- INICIANDO A VIAGEM ---\n";
+    viagemParaCaico.iniciarViagem();
     
-    if (onibus.adicionarPassageiro(&p1)) {
-        std::cout << "[OK] " << p1.getNome() << " entrou no transporte.\n";
-    }
-    if (onibus.adicionarPassageiro(&p2)) {
-        std::cout << "[OK] " << p2.getNome() << " entrou no transporte.\n";
-    }
-    
-    // Este terceiro embarque DEVE exibir a mensagem de aviso no Transporte.cpp
-    if (onibus.adicionarPassageiro(&p3)) {
-        std::cout << "[OK] " << p3.getNome() << " entrou no transporte.\n";
-    }
+    std::cout << "\n--- STATUS APOS PARTIDA ---\n";
+    viagemParaCaico.relatarEstado();
+    std::cout << "Localizacao do onibus: "
+              << (onibus.getLocalAtual() ? onibus.getLocalAtual()->getNome() : "Em transito") << "\n";
+    std::cout << "Localizacao do passageiro " << p1.getNome() << ": "
+              << (p1.getLocalAtual() ? p1.getLocalAtual()->getNome() : "Em transito") << "\n\n";
 
-    std::cout << "\nQuantidade total de passageiros a bordo: " << onibus.getQuantidadePassageiros() << "\n\n";
-
-    // 6. Listando os passageiros que conseguiram embarcar
-    onibus.listarPassageiros();
+    // 6. Avancando o tempo
+    std::cout << "--- AVANCANDO O TEMPO EM 3 HORAS ---\n";
+    viagemParaCaico.avancarHoras(3);
+    viagemParaCaico.relatarEstado();
 
     std::cout << "\n====================================================\n";
 
