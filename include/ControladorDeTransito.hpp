@@ -1,6 +1,8 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <queue>
+#include <map>
 #include "Cidade.hpp"
 #include "Trajeto.hpp"
 #include "Transporte.hpp"
@@ -19,6 +21,9 @@ private:
     Cidade* buscarCidade(std::string nome);
     Transporte* buscarTransporte(std::string nome);
     Passageiro* buscarPassageiro(std::string nome);
+    
+    // Algoritmo de Busca de Rotas
+    std::vector<Cidade*> buscarRota(Cidade* origem, Cidade* destino);
 
 public:
     ControladorDeTransito();
@@ -30,7 +35,7 @@ public:
     void cadastrarTransporte(std::string nome, char tipo, int capacidade, int velocidade, int distancia_entre_descansos, int tempo_de_descanso, std::string localAtual);
     void cadastrarPassageiro(std::string nome, std::string localAtual);
     
-    // Preservar os Dados
+    // Métodos de Persistência de Dados
     void carregarCidades(std::string nomeArquivo);
     void carregarTrajetos(std::string nomeArquivo);
     void carregarTransportes(std::string nomeArquivo);

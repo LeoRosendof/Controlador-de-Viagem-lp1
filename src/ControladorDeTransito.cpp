@@ -2,11 +2,10 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <algorithm> // Necessário para inverter o vetor no buscarRota
 
-// Construtor vazio
 ControladorDeTransito::ControladorDeTransito() {}
 
-// Destrutor: Limpa a memória
 ControladorDeTransito::~ControladorDeTransito() {
     for (auto c : cidades) delete c;
     for (auto t : trajetos) delete t;
@@ -37,25 +36,66 @@ Passageiro* ControladorDeTransito::buscarPassageiro(std::string nome) {
     return nullptr;
 }
 
+// === ALGORITMO DE BUSCA EM LARGURA (BFS) ===
+std::vector<Cidade*> ControladorDeTransito::buscarRota(Cidade* origem, Cidade* destino) {
+    std::queue<Cidade*> fila;
+    std::map<Cidade*, Cidade*> de_onde_vim; // Guarda: de_onde_vim[Vizinho] = Atual
+    
+    fila.push(origem);
+    de_onde_vim[origem] = nullptr; // A origem não tem cidade anterior
+    
+    bool encontrou = false;
+
+    // Vasculha o mapa
+    while (!fila.empty()) {
+        Cidade* atual = fila.front();
+        fila.pop();
+
+        if (atual == destino) {
+            encontrou = true;
+            break;
+        }
+
+        // Procura todos os trajetos que saem da cidade atual
+        for (Trajeto* t : trajetos) {
+            if (t->getOrigem() == atual) {
+                Cidade* vizinho = t->getDestino();
+                // Se o vizinho ainda não foi visitado, anota e bota na fila
+                if (de_onde_vim.find(vizinho) == de_onde_vim.end()) {
+                    de_onde_vim[vizinho] = atual;
+                    fila.push(vizinho);
+                }
+            }
+        }
+    }
+
+    // Se encontrou, reconstrói o caminho de trás para frente
+    std::vector<Cidade*> rota;
+    if (encontrou) {
+        Cidade* passo = destino;
+        while (passo != nullptr) {
+            rota.push_back(passo);
+            passo = de_onde_vim[passo];
+        }
+        std::reverse(rota.begin(), rota.end());
+    }
+    return rota;
+}
+
 // === MÉTODOS DE CADASTRO ===
 void ControladorDeTransito::cadastrarCidade(std::string nome) {
     if (buscarCidade(nome) == nullptr) {
         cidades.push_back(new Cidade(nome));
         std::cout << "[CADASTRO] Cidade '" << nome << "' registrada.\n";
-    } else {
-        std::cout << "[AVISO] Cidade '" << nome << "' ja existe.\n";
     }
 }
 
 void ControladorDeTransito::cadastrarTrajeto(std::string nomeOrigem, std::string nomeDestino, char tipo, int distancia) {
     Cidade* origem = buscarCidade(nomeOrigem);
     Cidade* destino = buscarCidade(nomeDestino);
-    
     if (origem && destino) {
         trajetos.push_back(new Trajeto(origem, destino, tipo, distancia));
-        std::cout << "[CADASTRO] Trajeto de " << nomeOrigem << " para " << nomeDestino << " registrado.\n";
-    } else {
-        std::cout << "[ERRO] Falha ao cadastrar trajeto. Cidades nao encontradas.\n";
+        std::cout << "[CADASTRO] Trajeto " << nomeOrigem << " -> " << nomeDestino << " (" << distancia << "km) registrado.\n";
     }
 }
 
@@ -64,8 +104,6 @@ void ControladorDeTransito::cadastrarTransporte(std::string nome, char tipo, int
     if (local) {
         transportes.push_back(new Transporte(nome, tipo, capacidade, velocidade, distancia_entre_descansos, tempo_de_descanso, local));
         std::cout << "[CADASTRO] Transporte '" << nome << "' alocado em " << localAtual << ".\n";
-    } else {
-        std::cout << "[ERRO] Falha ao cadastrar transporte. Cidade base nao encontrada.\n";
     }
 }
 
@@ -74,57 +112,37 @@ void ControladorDeTransito::cadastrarPassageiro(std::string nome, std::string lo
     if (local) {
         passageiros.push_back(new Passageiro(nome, local));
         std::cout << "[CADASTRO] Passageiro '" << nome << "' localizado em " << localAtual << ".\n";
-    } else {
-        std::cout << "[ERRO] Falha ao cadastrar passageiro. Cidade nao encontrada.\n";
     }
 }
 
-// === SALVAMENTO DE DADOS ===
+// === MÉTODOS DE PERSISTÊNCIA DE DADOS ===
 void ControladorDeTransito::carregarCidades(std::string nomeArquivo) {
     std::ifstream arquivo(nomeArquivo);
-    if (!arquivo.is_open()) {
-        std::cout << "[ERRO] Nao foi possivel abrir o arquivo: " << nomeArquivo << "\n";
-        return;
-    }
     std::string linha;
     while (std::getline(arquivo, linha)) {
-        if (!linha.empty()) {
-            cadastrarCidade(linha);
-        }
+        if (!linha.empty()) cadastrarCidade(linha);
     }
-    arquivo.close();
 }
 
 void ControladorDeTransito::carregarTrajetos(std::string nomeArquivo) {
     std::ifstream arquivo(nomeArquivo);
-    if (!arquivo.is_open()) {
-        std::cout << "[ERRO] Nao foi possivel abrir o arquivo: " << nomeArquivo << "\n";
-        return;
-    }
     std::string linha;
     while (std::getline(arquivo, linha)) {
         std::stringstream ss(linha);
         std::string origem, destino, tipoStr, distStr;
-        
         if (std::getline(ss, origem, ',') && std::getline(ss, destino, ',') &&
             std::getline(ss, tipoStr, ',') && std::getline(ss, distStr, ',')) {
             cadastrarTrajeto(origem, destino, tipoStr[0], std::stoi(distStr));
         }
     }
-    arquivo.close();
 }
 
 void ControladorDeTransito::carregarTransportes(std::string nomeArquivo) {
     std::ifstream arquivo(nomeArquivo);
-    if (!arquivo.is_open()) {
-        std::cout << "[ERRO] Nao foi possivel abrir o arquivo: " << nomeArquivo << "\n";
-        return;
-    }
     std::string linha;
     while (std::getline(arquivo, linha)) {
         std::stringstream ss(linha);
         std::string nome, tipoStr, capStr, velStr, distDescStr, tempoDescStr, local;
-        
         if (std::getline(ss, nome, ',') && std::getline(ss, tipoStr, ',') &&
             std::getline(ss, capStr, ',') && std::getline(ss, velStr, ',') &&
             std::getline(ss, distDescStr, ',') && std::getline(ss, tempoDescStr, ',') &&
@@ -132,25 +150,18 @@ void ControladorDeTransito::carregarTransportes(std::string nomeArquivo) {
             cadastrarTransporte(nome, tipoStr[0], std::stoi(capStr), std::stoi(velStr), std::stoi(distDescStr), std::stoi(tempoDescStr), local);
         }
     }
-    arquivo.close();
 }
 
 void ControladorDeTransito::carregarPassageiros(std::string nomeArquivo) {
     std::ifstream arquivo(nomeArquivo);
-    if (!arquivo.is_open()) {
-        std::cout << "[ERRO] Nao foi possivel abrir o arquivo: " << nomeArquivo << "\n";
-        return;
-    }
     std::string linha;
     while (std::getline(arquivo, linha)) {
         std::stringstream ss(linha);
         std::string nome, local;
-        
         if (std::getline(ss, nome, ',') && std::getline(ss, local, ',')) {
             cadastrarPassageiro(nome, local);
         }
     }
-    arquivo.close();
 }
 
 // === GESTÃO DE VIAGENS ===
@@ -160,10 +171,25 @@ void ControladorDeTransito::iniciarViagem(std::string nomeTransporte, std::vecto
     Cidade* destino = buscarCidade(nomeDestino);
     
     if (!t || !origem || !destino) {
-        std::cout << "[ERRO] Dados invalidos. Impossivel iniciar viagem.\n";
+        std::cout << "[ERRO] Dados invalidos. Impossivel planejar viagem.\n";
         return;
     }
 
+    // 1. Tenta encontrar uma rota viável
+    std::vector<Cidade*> rota = buscarRota(origem, destino);
+    
+    if (rota.empty()) {
+        std::cout << "[ERRO] Nao ha caminhos disponiveis ligando " << nomeOrigem << " a " << nomeDestino << ".\n";
+        return;
+    }
+
+    std::cout << "\n[ROTA ENCONTRADA] Planejamento de " << nomeOrigem << " ate " << nomeDestino << ":\n";
+    for (size_t i = 0; i < rota.size(); i++) {
+        std::cout << " -> " << rota[i]->getNome();
+    }
+    std::cout << "\n\n";
+
+    // 2. Embarca os passageiros
     std::vector<Passageiro*> passageirosValidos;
     for (std::string nomeP : nomesPassageiros) {
         Passageiro* p = buscarPassageiro(nomeP);
@@ -171,14 +197,25 @@ void ControladorDeTransito::iniciarViagem(std::string nomeTransporte, std::vecto
             if (t->adicionarPassageiro(p)) {
                 passageirosValidos.push_back(p);
             }
-        } else {
-            std::cout << "[AVISO] Passageiro '" << nomeP << "' nao esta na cidade de origem.\n";
         }
     }
 
-    Viagem* novaViagem = new Viagem(t, passageirosValidos, origem, destino);
-    viagens.push_back(novaViagem);
-    novaViagem->iniciarViagem();
+    //Cria as viagens segmentadas e  conexões
+    Viagem* viagemAnterior = nullptr;
+    for (size_t i = 0; i < rota.size() - 1; i++) {
+        Cidade* origemSegmento = rota[i];
+        Cidade* destinoSegmento = rota[i+1];
+        
+        Viagem* novaViagem = new Viagem(t, passageirosValidos, origemSegmento, destinoSegmento);
+        viagens.push_back(novaViagem);
+        
+        if (viagemAnterior != nullptr) {
+            viagemAnterior->setProximaViagem(novaViagem);
+        } else {
+            novaViagem->iniciarViagem();
+        }
+        viagemAnterior = novaViagem;
+    }
 }
 
 void ControladorDeTransito::avancarHoras(int horas) {

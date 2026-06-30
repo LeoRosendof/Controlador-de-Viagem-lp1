@@ -10,7 +10,6 @@ int main() {
     std::cout << "      CARREGANDO BANCO DE DADOS (ARQUIVOS .TXT)     \n";
     std::cout << "====================================================\n\n";
 
-    // O sistema agora faz todo o trabalho pesado lendo os arquivos
     sistema.carregarCidades("cidades.txt");
     sistema.carregarTrajetos("trajetos.txt");
     sistema.carregarTransportes("transportes.txt");
@@ -20,9 +19,9 @@ int main() {
     std::cout << "              INICIANDO SIMULACAO                   \n";
     std::cout << "====================================================\n\n";
 
-    // Solicitando uma viagem usando os dados que vieram do bloco de notas
     std::vector<std::string> listaPassageiros = {"Leonardo", "Lucas"};
-    sistema.iniciarViagem("Viacao Nordeste", listaPassageiros, "Natal", "Mossoro");
+    
+    sistema.iniciarViagem("Viacao Nordeste", listaPassageiros, "Natal", "Fortaleza");
 
     // Avançando o tempo
     sistema.avancarHoras(2);
