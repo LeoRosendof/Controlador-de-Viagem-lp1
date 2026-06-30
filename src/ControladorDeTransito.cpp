@@ -175,7 +175,7 @@ void ControladorDeTransito::iniciarViagem(std::string nomeTransporte, std::vecto
         return;
     }
 
-    // 1. Tenta encontrar uma rota viável
+    // 1. Tenta encontrar uma rota
     std::vector<Cidade*> rota = buscarRota(origem, destino);
     
     if (rota.empty()) {
@@ -200,13 +200,23 @@ void ControladorDeTransito::iniciarViagem(std::string nomeTransporte, std::vecto
         }
     }
 
-    //Cria as viagens segmentadas e  conexões
+    // 3. Cria as viagens segmentadas e amarra as conexões
     Viagem* viagemAnterior = nullptr;
     for (size_t i = 0; i < rota.size() - 1; i++) {
         Cidade* origemSegmento = rota[i];
         Cidade* destinoSegmento = rota[i+1];
         
-        Viagem* novaViagem = new Viagem(t, passageirosValidos, origemSegmento, destinoSegmento);
+        int distSegmento = 0;
+        for (Trajeto* traj : trajetos) {
+            if ((traj->getOrigem() == origemSegmento && traj->getDestino() == destinoSegmento) ||
+                (traj->getOrigem() == destinoSegmento && traj->getDestino() == origemSegmento)) {
+                distSegmento = traj->getDistancia();
+                break;
+            }
+        }
+        
+        // Passa a distância encontrada para a Viagem
+        Viagem* novaViagem = new Viagem(t, passageirosValidos, origemSegmento, destinoSegmento, distSegmento);
         viagens.push_back(novaViagem);
         
         if (viagemAnterior != nullptr) {
@@ -220,8 +230,9 @@ void ControladorDeTransito::iniciarViagem(std::string nomeTransporte, std::vecto
 
 void ControladorDeTransito::avancarHoras(int horas) {
     std::cout << "\n[SISTEMA] Avancando tempo em " << horas << " horas...\n";
-    for (auto v : viagens) {
-        v->avancarHoras(horas);
+    
+    for (int i = viagens.size() - 1; i >= 0; i--) {
+        viagens[i]->avancarHoras(horas);
     }
 }
 

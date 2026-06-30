@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <string>
 #include "Transporte.hpp"
 #include "Passageiro.hpp"
 #include "Cidade.hpp"
@@ -10,18 +11,17 @@ private:
     std::vector<Passageiro*> passageiros;
     Cidade* origem;
     Cidade* destino;
-    Viagem* proxima;
-    int horasEmTransito;
-    bool emAndamento;
+    Viagem* proximaViagem;
+    int horasDecorridas;
+    int distancia;
+    std::string status; // "AGUARDANDO", "EM_TRANSITO", "CONCLUIDA"
 
 public:
+    Viagem(Transporte* t, std::vector<Passageiro*> p, Cidade* o, Cidade* d, int dist);
+    ~Viagem();
 
-    Viagem(Transporte* transporte, std::vector<Passageiro*> passageiros, Cidade* origem, Cidade* destino);
-    
     void iniciarViagem();
     void avancarHoras(int horas);
     void relatarEstado();
-    bool isEmAndamento();
-    void setProximaViagem(Viagem* proximaViagem);
-    Viagem* getProximaViagem();
+    void setProximaViagem(Viagem* proxima);
 };
