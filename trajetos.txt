@@ -1,0 +1,3 @@
+Natal,Mossoro,T,280
+Mossoro,Fortaleza,T,240
+Natal,Recife,T,290

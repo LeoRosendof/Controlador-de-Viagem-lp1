@@ -4,40 +4,31 @@
 #include "ControladorDeTransito.hpp"
 
 int main() {
-    // Gerenciador central
     ControladorDeTransito sistema;
 
-    std::cout << "=== SISTEMA CONTROLADOR DE VIAGENS ===\n\n";
+    std::cout << "====================================================\n";
+    std::cout << "      CARREGANDO BANCO DE DADOS (ARQUIVOS .TXT)     \n";
+    std::cout << "====================================================\n\n";
 
-    // 1. Cadastrando Cidades
-    sistema.cadastrarCidade("Natal");
-    sistema.cadastrarCidade("Mossoro");
+    // O sistema agora faz todo o trabalho pesado lendo os arquivos
+    sistema.carregarCidades("cidades.txt");
+    sistema.carregarTrajetos("trajetos.txt");
+    sistema.carregarTransportes("transportes.txt");
+    sistema.carregarPassageiros("passageiros.txt");
 
-    // 2. Cadastrando Trajetos
-    sistema.cadastrarTrajeto("Natal", "Mossoro", 'T', 280);
+    std::cout << "\n====================================================\n";
+    std::cout << "              INICIANDO SIMULACAO                   \n";
+    std::cout << "====================================================\n\n";
 
-    // 3. Cadastrando Transportes
-    sistema.cadastrarTransporte("Viacao Nordeste", 'T', 40, 80, 200, 1, "Natal");
-
-    // 4. Cadastrando Passageiros
-    sistema.cadastrarPassageiro("Leonardo", "Natal");
-    sistema.cadastrarPassageiro("Lucas", "Natal");
-
-    // 5. Relatório Inicial
-    sistema.relatarEstado();
-
-    // 6. Solicitando uma nova viagem
-    std::cout << "\n--- SOLICITANDO NOVA VIAGEM ---\n";
+    // Solicitando uma viagem usando os dados que vieram do bloco de notas
     std::vector<std::string> listaPassageiros = {"Leonardo", "Lucas"};
     sistema.iniciarViagem("Viacao Nordeste", listaPassageiros, "Natal", "Mossoro");
 
-    // 7. Avançando o tempo
+    // Avançando o tempo
     sistema.avancarHoras(2);
     
-    // 8. Relatório Final
+    // Relatório Final
     sistema.relatarEstado();
-
-    std::cout << "=== FIM DO TESTE ===\n";
 
     return 0;
 }

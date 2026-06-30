@@ -15,22 +15,27 @@ private:
     std::vector<Passageiro*> passageiros;
     std::vector<Viagem*> viagens;
 
-    // Métodos auxiliares privados para converter as strings nos ponteiros corretos
+    // Métodos auxiliares privados
     Cidade* buscarCidade(std::string nome);
     Transporte* buscarTransporte(std::string nome);
     Passageiro* buscarPassageiro(std::string nome);
 
 public:
-    // Construtor e Destrutor
     ControladorDeTransito();
     ~ControladorDeTransito();
 
-    // Métodos de Cadastro exigidos no documento
+    // Métodos de Cadastro manuais
     void cadastrarCidade(std::string nome);
     void cadastrarTrajeto(std::string nomeOrigem, std::string nomeDestino, char tipo, int distancia);
     void cadastrarTransporte(std::string nome, char tipo, int capacidade, int velocidade, int distancia_entre_descansos, int tempo_de_descanso, std::string localAtual);
     void cadastrarPassageiro(std::string nome, std::string localAtual);
     
+    // Preservar os Dados
+    void carregarCidades(std::string nomeArquivo);
+    void carregarTrajetos(std::string nomeArquivo);
+    void carregarTransportes(std::string nomeArquivo);
+    void carregarPassageiros(std::string nomeArquivo);
+
     // Métodos de Gestão de Viagens
     void iniciarViagem(std::string nomeTransporte, std::vector<std::string> nomesPassageiros, std::string nomeOrigem, std::string nomeDestino);
     void avancarHoras(int horas);

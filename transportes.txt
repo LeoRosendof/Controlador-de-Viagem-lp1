@@ -1,0 +1,2 @@
+Viacao Nordeste,T,40,80,200,1,Natal
+Expresso Guanabara,T,50,90,250,1,Mossoro
