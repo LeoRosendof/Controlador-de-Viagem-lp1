@@ -1,3 +1,10 @@
 Leonardo,Natal
 Lucas,Natal
+Ahri,Natal
+Luffy,Natal
+Garen,Natal
 Maria,Mossoro
+Zoro,Recife
+Yasuo,Fortaleza
+Teemo,Joao Pessoa
+Jinx,Campina Grande

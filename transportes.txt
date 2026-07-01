@@ -1,2 +1,10 @@
-Viacao Nordeste,T,40,80,200,1,Natal
-Expresso Guanabara,T,50,90,250,1,Mossoro
+onibus 1,T,40,80,200,1,Natal
+onibus 2,T,45,85,200,1,Natal
+onibus 3,T,50,90,300,1,Natal
+onibus 4,T,50,90,250,1,Mossoro
+onibus 5,T,42,80,200,1,Recife
+onibus 6,T,48,85,250,1,Joao Pessoa
+onibus 7,T,40,80,200,1,Fortaleza
+onibus 8,T,45,85,250,1,Campina Grande
+onibus 9,T,40,80,200,1,Maceio
+onibus 10,T,42,85,200,1,Aracaju

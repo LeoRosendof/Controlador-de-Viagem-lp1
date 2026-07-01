@@ -1,3 +1,10 @@
-Natal,Mossoro,T,280
-Mossoro,Fortaleza,T,240
-Natal,Recife,T,290
+Natal,Parnamirim,R,20
+Parnamirim,Mossoro,R,260
+Mossoro,Fortaleza,R,240
+Natal,Joao Pessoa,R,180
+Joao Pessoa,Recife,R,120
+Recife,Maceio,R,260
+Maceio,Aracaju,R,280
+Natal,Campina Grande,R,200
+Campina Grande,Caico,R,170
+Caico,Mossoro,R,160
